@@ -1,8 +1,6 @@
-x = 2 + 3
-y = 3
-z = x + y
-z
+regla bloqueo {
+cuando intentoAccesoFueraHorario
+entonces agregarUsuarioAListaNegra
+}
 
-
-
-
+accion accionBloqueo {}

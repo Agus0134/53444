@@ -1,7 +1,6 @@
-import CalculatorLexer from "./generated/CalculatorLexer.js";
-import CalculatorParser from "./generated/CalculatorParser.js";
-import { CustomCalculatorListener } from "./CustomCalculatorListener.js";
-import { CustomCalculatorVisitor } from "./CustomCalculatorVisitor.js";
+import CustomSeguridadVisitor from "./CustomSeguridadVisitor.js";
+import SeguridadLexer from "./SeguridadLexer.js";
+import SeguridadParser from "./SeguridadParser.js";
 import antlr4, { CharStreams, CommonTokenStream, ParseTreeWalker } from "antlr4";
 import readline from 'readline';
 import fs from 'fs';
@@ -20,10 +19,28 @@ async function main() {
 
     // Proceso la entrada con el analizador e imprimo el arbol de analisis en formato texto
     let inputStream = CharStreams.fromString(input);
-    let lexer = new CalculatorLexer(inputStream);
+    let lexer = new SeguridadLexer(inputStream);
     let tokenStream = new CommonTokenStream(lexer);
-    let parser = new CalculatorParser(tokenStream);
-    let tree = parser.prog();
+    tokenStream.fill();
+
+console.log("\nTABLA DE TOKENS");
+
+tokenStream.tokens.forEach(token => {
+
+    if(token.type !== -1){
+
+        console.log(
+            token.text,
+            " -> ",
+            SeguridadLexer.symbolicNames[token.type]
+        );
+
+    }
+
+});
+
+    let parser = new SeguridadParser(tokenStream);
+    let tree = parser.dsl();
     
     // Verifico si se produjeron errores
     if (parser.syntaxErrorsCount > 0) {
@@ -33,14 +50,16 @@ async function main() {
         console.log("\nEntrada válida.");
         const cadena_tree = tree.toStringTree(parser.ruleNames);
         console.log(`Árbol de derivación: ${cadena_tree}`);
+        const visitor = new CustomSeguridadVisitor();
+        visitor.visit(tree);
 
         // Utilizo un listener y un walker para recorrer el arbol e indicar cada vez que reconoce una sentencia (stat)
         //const listener = new CustomCalculatorListener();
         // ParseTreeWalker.DEFAULT.walk(listener, tree);
 
         // Utilizo un visitor para visitar los nodos que me interesan de mi arbol
-        const visitor = new CustomCalculatorVisitor();
-        visitor.visit(tree);   
+       // const visitor = new CustomCalculatorVisitor();
+        //visitor.visit(tree);   
     }
 }
 
