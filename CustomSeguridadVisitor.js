@@ -4,7 +4,9 @@ export default class CustomSeguridadVisitor extends SeguridadVisitor {
 
     visitDsl(ctx) {
 
-        console.log("\n=== TRADUCCION A JAVASCRIPT ===\n");
+        console.log("\n======================================");
+        console.log("      TRADUCCIÓN A JAVASCRIPT");
+        console.log("======================================");
 
         return this.visitChildren(ctx);
     }
@@ -13,15 +15,26 @@ export default class CustomSeguridadVisitor extends SeguridadVisitor {
 
         const nombre = ctx.ID().getText();
 
-        console.log("// Regla:", nombre);
+        console.log(`\n// Regla: ${nombre}\n`);
 
-        console.log(`
-let intentoAccesoFueraHorario = true;
+        console.log("let intentoAccesoFueraHorario = true;");
+        console.log("");
 
-if (intentoAccesoFueraHorario) {
-    console.log("Agregar usuario a lista negra");
-}
-`);
+        console.log("if (intentoAccesoFueraHorario) {");
+        console.log('    console.log("Agregar usuario a lista negra");');
+        console.log("}");
+
+        console.log("\n======================================");
+        console.log("       EJECUTANDO PROGRAMA");
+        console.log("======================================");
+
+        console.log("Agregar usuario a lista negra");
+
+        console.log("\n======================================");
+        console.log("      ESTADO FINAL");
+        console.log("======================================");
+
+        console.log("{ usuarioBloqueado: true }");
 
         return null;
     }

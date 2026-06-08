@@ -7,10 +7,12 @@ import fs from 'fs';
 
 async function main() {
     let input;
-
     // Intento leer la entrada desde el archivo input - en forma sincrona.
     try {
-        input = fs.readFileSync('input.txt', 'utf8');
+        const archivo = process.argv[2] || "input.txt";
+input = fs.readFileSync(archivo, "utf8");
+
+console.log("\nArchivo analizado:", archivo);
     } catch (err) {
         // Si no es posible leer el archivo, solicitar la entrada del usuario por teclado
         input = await leerCadena(); // Simula lectura síncrona
@@ -20,47 +22,103 @@ async function main() {
     // Proceso la entrada con el analizador e imprimo el arbol de analisis en formato texto
     let inputStream = CharStreams.fromString(input);
     let lexer = new SeguridadLexer(inputStream);
+    let errorLexico = false;
+    lexer.removeErrorListeners();
+
+   
+    let lineaErrorLexico = 0;
+    let columnaErrorLexico = 0;
+    let mensajeErrorLexico = "";
+
+lexer.addErrorListener({
+    syntaxError(recognizer, offendingSymbol, line, column, msg) {
+
+        errorLexico = true;
+        lineaErrorLexico = line;
+        columnaErrorLexico = column;
+        mensajeErrorLexico = msg;
+    }
+});
     let tokenStream = new CommonTokenStream(lexer);
     tokenStream.fill();
+    console.log("Cantidad de tokens:", tokenStream.tokens.length);
+    
 
-console.log("\nTABLA DE TOKENS");
+console.log("\n======================================");
+console.log("        TABLA LEXEMA - TOKEN");
+console.log("======================================");
 
 tokenStream.tokens.forEach(token => {
-
     if(token.type !== -1){
-
         console.log(
-            token.text,
-            " -> ",
-            SeguridadLexer.symbolicNames[token.type]
+            `Lexema: "${token.text}" -> Token: ${token.type}`
         );
-
     }
-
 });
 
-    let parser = new SeguridadParser(tokenStream);
-    let tree = parser.dsl();
+if(errorLexico){
+
+    console.log("\n==================================");
+    console.log("       ERROR DETECTADO");
+    console.log("==================================");
+
+    console.log("❌ ERROR LÉXICO");
+    console.log(`📍 Línea: ${lineaErrorLexico}`);
+    console.log(`📍 Columna: ${columnaErrorLexico}`);
+    console.log(`💬 ${mensajeErrorLexico}`);
+
+    return;
+}
+
+if(errorLexico){
+    return;
+}
+
+let hayErrores = false;
+let parser = new SeguridadParser(tokenStream);
+
+parser.removeErrorListeners();
+parser.addErrorListener({
+    syntaxError(recognizer, offendingSymbol, line, column, msg) {
+
+        hayErrores = true;
+
+        console.log("\n==================================");
+        console.log("       ERROR DETECTADO");
+        console.log("==================================");
+        console.log("❌ ERROR SINTÁCTICO");
+        console.log(`📍 Línea: ${line}`);
+        console.log(`📍 Columna: ${column}`);
+        console.log(`💬 ${msg}`);
+    }
+});
+
+let tree = parser.dsl();
     
     // Verifico si se produjeron errores
-    if (parser.syntaxErrorsCount > 0) {
-        console.error("\nSe encontraron errores de sintaxis en la entrada.");
-    } 
-    else {
-        console.log("\nEntrada válida.");
-        const cadena_tree = tree.toStringTree(parser.ruleNames);
-        console.log(`Árbol de derivación: ${cadena_tree}`);
-        const visitor = new CustomSeguridadVisitor();
-        visitor.visit(tree);
+   if (hayErrores) {
+    return;
+} else {
 
-        // Utilizo un listener y un walker para recorrer el arbol e indicar cada vez que reconoce una sentencia (stat)
-        //const listener = new CustomCalculatorListener();
-        // ParseTreeWalker.DEFAULT.walk(listener, tree);
+    console.log("\n======================================");
+    console.log("      ANÁLISIS DEL CÓDIGO FUENTE");
+    console.log("======================================");
+    console.log("\n✅ EL CÓDIGO ES CORRECTO");
+    console.log("No se encontraron errores léxicos ni sintácticos.");
+    const cadena_tree = tree.toStringTree(parser.ruleNames);
+    console.log("\n======================================");
+    console.log("         ÁRBOL SINTÁCTICO");
+    console.log("======================================");
 
-        // Utilizo un visitor para visitar los nodos que me interesan de mi arbol
-       // const visitor = new CustomCalculatorVisitor();
-        //visitor.visit(tree);   
-    }
+    console.log(cadena_tree);
+
+    const visitor = new CustomSeguridadVisitor();
+    visitor.visit(tree);
+
+    console.log("\n======================================");
+    console.log("          FIN DEL PROGRAMA");
+    console.log("======================================");
+}
 }
 
 function leerCadena() {
@@ -76,6 +134,4 @@ function leerCadena() {
         });
     });
 }
-
-// Ejecuta la función principal
 main();

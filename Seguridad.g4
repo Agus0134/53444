@@ -53,3 +53,6 @@ DIGITO
 WS
     : [ \t\r\n]+ -> skip
     ;
+ERROR
+    : .
+    ;

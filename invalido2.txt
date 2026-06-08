@@ -1,0 +1,7 @@
+regla bloqueo {
+cuando intentoAccesoFueraHorario
+entonces agregarUsuarioAListaNegra @
+}
+
+accion accionBloqueo {
+}

@@ -1,0 +1,7 @@
+regla monitoreo {
+cuando accesoARecursosSensibles y noEsAdministrador
+entonces activarMonitoreoDetallado
+}
+
+accion accionMonitoreo {
+}
